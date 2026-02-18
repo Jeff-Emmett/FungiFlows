@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fungi Flows — If Hip Hop Ate Magic Mushrooms</title>
+    <meta name="description" content="Fungi Flows — Pittsburgh hip-hop artist. Music, videos, and more.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #0a0612;
+            --surface: rgba(255,255,255,0.04);
+            --border: rgba(255,255,255,0.08);
+            --glow-purple: #9b59ff;
+            --glow-cyan: #00e5ff;
+            --glow-magenta: #ff00aa;
+            --text: #e8e0f0;
+            --text-dim: #8a7fa0;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        canvas#spores {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .content {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* NAV */
+        nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 100;
+            background: rgba(10,6,18,0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 0.8rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        nav .brand { font-weight: 800; font-size: 1.1rem; letter-spacing: 0.05em; }
+        nav .links { display: flex; gap: 1.5rem; }
+        nav .links a {
+            color: var(--text-dim);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 400;
+            transition: color 0.3s;
+        }
+        nav .links a:hover { color: var(--glow-purple); }
+        .shop-btn {
+            background: linear-gradient(135deg, var(--glow-purple), var(--glow-magenta));
+            color: #fff;
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            text-decoration: none;
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: opacity 0.3s;
+        }
+        .shop-btn:hover { opacity: 0.85; }
+
+        /* HERO */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 6rem 2rem 4rem;
+        }
+        .hero-img {
+            width: 200px; height: 200px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--glow-purple);
+            box-shadow: 0 0 40px rgba(155,89,255,0.3), 0 0 80px rgba(155,89,255,0.1);
+            margin-bottom: 1.5rem;
+        }
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--glow-purple), var(--glow-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+        .hero .tagline {
+            font-size: 1.3rem;
+            font-weight: 300;
+            color: var(--text-dim);
+            margin-bottom: 0.5rem;
+        }
+        .hero .location {
+            font-size: 0.9rem;
+            color: var(--text-dim);
+            opacity: 0.7;
+        }
+        .hero .cta-row {
+            margin-top: 2rem;
+            display: flex; gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--glow-purple), var(--glow-magenta));
+            color: #fff;
+            padding: 0.75rem 2rem;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: transform 0.2s, box-shadow 0.3s;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(155,89,255,0.3);
+        }
+        .btn-outline {
+            border: 1px solid var(--glow-purple);
+            color: var(--glow-purple);
+            padding: 0.75rem 2rem;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: background 0.3s, color 0.3s;
+        }
+        .btn-outline:hover {
+            background: var(--glow-purple);
+            color: #fff;
+        }
+
+        /* SECTIONS */
+        section {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 5rem 2rem;
+        }
+        section h2 {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--glow-purple), var(--glow-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        section .subtitle {
+            color: var(--text-dim);
+            margin-bottom: 2.5rem;
+            font-size: 0.95rem;
+        }
+
+        /* ABOUT */
+        .about-text {
+            font-size: 1.05rem;
+            line-height: 1.8;
+            color: var(--text);
+            max-width: 700px;
+        }
+        .about-text strong {
+            color: var(--glow-purple);
+        }
+
+        /* MUSIC CARDS */
+        .music-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+        .music-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: transform 0.3s, border-color 0.3s;
+        }
+        .music-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(155,89,255,0.3);
+        }
+        .music-card img {
+            width: 100%; height: 200px;
+            object-fit: cover;
+        }
+        .music-card .info {
+            padding: 1rem;
+        }
+        .music-card .info h3 { font-size: 1rem; font-weight: 600; margin-bottom: 0.3rem; }
+        .music-card .info p { font-size: 0.8rem; color: var(--text-dim); margin-bottom: 0.8rem; }
+        .music-card .info .links-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+        .music-card .info .links-row a {
+            font-size: 0.75rem;
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            text-decoration: none;
+            font-weight: 600;
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+            transition: all 0.3s;
+        }
+        .music-card .info .links-row a:hover {
+            border-color: var(--glow-purple);
+            color: var(--glow-purple);
+        }
+
+        /* VIDEOS */
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        .video-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+        .video-card iframe {
+            width: 100%;
+            aspect-ratio: 16/9;
+            border: none;
+        }
+        .video-card .info {
+            padding: 1rem;
+        }
+        .video-card .info h3 { font-size: 0.95rem; font-weight: 600; }
+
+        /* SOCIAL GRID */
+        .social-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 0.8rem;
+        }
+        .social-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.8rem 1rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            text-decoration: none;
+            color: var(--text);
+            font-size: 0.85rem;
+            font-weight: 400;
+            transition: all 0.3s;
+        }
+        .social-link:hover {
+            border-color: var(--glow-purple);
+            background: rgba(155,89,255,0.08);
+            transform: translateY(-2px);
+        }
+        .social-link svg { width: 18px; height: 18px; fill: currentColor; flex-shrink: 0; }
+
+        /* CONTACT */
+        .contact-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .contact-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.2rem 1.5rem;
+            text-decoration: none;
+            color: var(--text);
+            transition: all 0.3s;
+        }
+        .contact-card:hover {
+            border-color: var(--glow-purple);
+            transform: translateY(-2px);
+        }
+        .contact-card .label { font-size: 0.75rem; color: var(--text-dim); margin-bottom: 0.3rem; }
+        .contact-card .value { font-weight: 600; font-size: 0.95rem; }
+
+        /* FOOTER */
+        footer {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: var(--text-dim);
+            font-size: 0.8rem;
+            border-top: 1px solid var(--border);
+        }
+        footer a { color: var(--glow-purple); text-decoration: none; }
+
+        /* MOBILE */
+        @media (max-width: 640px) {
+            .hero h1 { font-size: 2.2rem; }
+            .hero .tagline { font-size: 1rem; }
+            nav .links { display: none; }
+            section { padding: 3rem 1.2rem; }
+            .social-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="spores"></canvas>
+
+<nav>
+    <span class="brand">FUNGI FLOWS</span>
+    <div class="links">
+        <a href="#about">About</a>
+        <a href="#music">Music</a>
+        <a href="#videos">Videos</a>
+        <a href="#socials">Connect</a>
+    </div>
+    <a href="https://fungiflows.shop" class="shop-btn">Shop Merch</a>
+</nav>
+
+<div class="content">
+
+    <!-- HERO -->
+    <section class="hero" id="home">
+        <img src="/img/profile.jpg" alt="Fungi Flows" class="hero-img">
+        <h1>Fungi Flows</h1>
+        <p class="tagline">If Hip Hop Ate Magic Mushrooms</p>
+        <p class="location">Pittsburgh, PA</p>
+        <div class="cta-row">
+            <a href="https://open.spotify.com/album/72maHRnSnsn0HAicY2fyXP" class="btn-primary" target="_blank">Listen on Spotify</a>
+            <a href="https://fungiflows.shop" class="btn-outline">Shop Merch</a>
+        </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about">
+        <h2>About</h2>
+        <p class="subtitle">The story so far</p>
+        <div class="about-text">
+            <p><strong>Fungi Flows</strong> is a Pittsburgh-based hip-hop artist blending consciousness, psychedelic exploration, and raw lyricism into a sound unlike anything else in the game. With a style rooted in the transformative power of nature — particularly the mycelium network — Fungi bridges hip-hop with healing, spirituality, and community.</p>
+            <br>
+            <p>Known for pushing boundaries, Fungi attempted a <strong>world record freestyle</strong> of over 50 hours — a testament to endurance, flow state, and the belief that music is medicine. From the <em>Resurrection</em> album to the <em>Dying to Live</em> mixtape, every project channels the interconnected energy of the fungal kingdom into bars that hit different.</p>
+            <br>
+            <p>Beyond music, Fungi is the founder of <strong>FungiCulture Co.</strong>, building a movement that fuses mycology, art, and community wellness. Whether on stage, in the studio, or cultivating culture — Fungi Flows stays rooted and always growing.</p>
+        </div>
+    </section>
+
+    <!-- MUSIC -->
+    <section id="music">
+        <h2>Music</h2>
+        <p class="subtitle">Albums, singles & mixtapes</p>
+        <div class="music-grid">
+            <div class="music-card">
+                <img src="/img/spaceship.jpg" alt="SPACESHIP">
+                <div class="info">
+                    <h3>SPACESHIP</h3>
+                    <p>Latest single</p>
+                    <div class="links-row">
+                        <a href="https://youtu.be/wrPPNm6Ir8Q?si=UVVITFy2OIIEyxKD" target="_blank">YouTube</a>
+                    </div>
+                </div>
+            </div>
+            <div class="music-card">
+                <img src="/img/abundance.jpg" alt="ABunDance">
+                <div class="info">
+                    <h3>ABunDance</h3>
+                    <p>feat. KY Honey</p>
+                    <div class="links-row">
+                        <a href="https://open.spotify.com/track/0TdNCdjH2ISq6O7mcMkHWy" target="_blank">Spotify</a>
+                    </div>
+                </div>
+            </div>
+            <div class="music-card">
+                <img src="/img/resurrection.jpg" alt="Resurrection">
+                <div class="info">
+                    <h3>Resurrection</h3>
+                    <p>Full Album</p>
+                    <div class="links-row">
+                        <a href="https://open.spotify.com/album/72maHRnSnsn0HAicY2fyXP" target="_blank">Spotify</a>
+                        <a href="https://www.youtube.com/watch?v=Dgstso8fhV4" target="_blank">YouTube</a>
+                        <a href="https://music.apple.com/us/artist/fungi-flows/1612338176" target="_blank">Apple</a>
+                    </div>
+                </div>
+            </div>
+            <div class="music-card">
+                <img src="/img/profile.jpg" alt="Dying To Live">
+                <div class="info">
+                    <h3>Dying To Live</h3>
+                    <p>Mixtape</p>
+                    <div class="links-row">
+                        <a href="https://www.youtube.com/watch?v=Ko7suN4fkTw&list=PLQ2Z71CC-mDUhhhK9dD3SLY11CdOjRj8h" target="_blank">YouTube</a>
+                        <a href="https://audiomack.com/fungi-flows/album/dying-to-live" target="_blank">Audiomack</a>
+                    </div>
+                </div>
+            </div>
+            <div class="music-card">
+                <img src="/img/profile.jpg" alt="In Love With The Fungi">
+                <div class="info">
+                    <h3>In Love With The Fungi</h3>
+                    <p>Music Video</p>
+                    <div class="links-row">
+                        <a href="https://www.youtube.com/watch?v=zYFQS37F6WQ" target="_blank">YouTube</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- VIDEOS -->
+    <section id="videos">
+        <h2>Videos</h2>
+        <p class="subtitle">Official music videos</p>
+        <div class="video-grid">
+            <div class="video-card">
+                <iframe src="https://www.youtube.com/embed/wrPPNm6Ir8Q" title="SPACESHIP" allowfullscreen loading="lazy"></iframe>
+                <div class="info"><h3>SPACESHIP</h3></div>
+            </div>
+            <div class="video-card">
+                <iframe src="https://www.youtube.com/embed/Z9c6zj2Oohw" title="The Matrix" allowfullscreen loading="lazy"></iframe>
+                <div class="info"><h3>The Matrix — Official Music Video</h3></div>
+            </div>
+            <div class="video-card">
+                <iframe src="https://www.youtube.com/embed/5eGyObQC26E" title="A Little Love" allowfullscreen loading="lazy"></iframe>
+                <div class="info"><h3>A Little Love ft. Sierra Rose</h3></div>
+            </div>
+            <div class="video-card">
+                <iframe src="https://www.youtube.com/embed/pvoxpiKDb5E" title="Santa Boss" allowfullscreen loading="lazy"></iframe>
+                <div class="info"><h3>Santa Boss</h3></div>
+            </div>
+            <div class="video-card">
+                <iframe src="https://www.youtube.com/embed/zYFQS37F6WQ" title="In Love With The Fungi" allowfullscreen loading="lazy"></iframe>
+                <div class="info"><h3>In Love With The Fungi</h3></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SOCIALS -->
+    <section id="socials">
+        <h2>Connect</h2>
+        <p class="subtitle">Find Fungi Flows everywhere</p>
+        <div class="social-grid">
+            <a href="https://open.spotify.com/album/72maHRnSnsn0HAicY2fyXP" target="_blank" class="social-link">
+                <svg viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+                Spotify
+            </a>
+            <a href="https://music.apple.com/us/artist/fungi-flows/1612338176" target="_blank" class="social-link">
+                <svg viewBox="0 0 24 24"><path d="M23.994 6.124a9.23 9.23 0 00-.24-2.19c-.317-1.31-1.062-2.31-2.18-3.043A5.022 5.022 0 0019.2.04a10.49 10.49 0 00-1.765-.043C16.73-.009 16.035 0 15.343 0H8.662c-.694 0-1.39-.009-2.084 0A10.29 10.29 0 004.8.04a5.022 5.022 0 00-2.377.85C1.305 1.633.56 2.633.243 3.943A9.12 9.12 0 000 6.137v11.726a9.23 9.23 0 00.24 2.19c.317 1.31 1.062 2.31 2.18 3.043a5.022 5.022 0 002.374.851c.717.085 1.44.06 2.16.06H15.34c.694 0 1.39.009 2.084 0a10.29 10.29 0 001.775-.06 5.022 5.022 0 002.377-.85c1.118-.743 1.863-1.743 2.18-3.053A9.12 9.12 0 0024 17.86V6.124h-.006zM17.13 12.96c0 1.16-.075 2.265-.465 3.37-.48 1.365-1.41 2.245-2.82 2.61a3.34 3.34 0 01-1.065.135c-1.2-.06-2.085-.81-2.22-1.935a2.17 2.17 0 011.245-2.28c.585-.3 1.23-.435 1.875-.585.585-.135 1.17-.255 1.71-.495.225-.105.39-.255.405-.525.015-.15.015-.3.015-.45V7.68c0-.345-.09-.435-.435-.375-.255.045-.51.105-.765.165l-4.59 1.02c-.39.09-.48.195-.495.6v7.335c0 .405-.015.81-.09 1.215-.135.72-.42 1.35-.975 1.845-.615.555-1.35.765-2.145.795a2.65 2.65 0 01-1.125-.165c-.99-.42-1.545-1.245-1.47-2.31.075-1.035.705-1.77 1.635-2.13.555-.21 1.14-.33 1.71-.48.42-.105.84-.225 1.23-.405.33-.15.48-.39.495-.75V6.66c0-.375.06-.72.27-1.035.225-.33.54-.495.915-.585l5.34-1.2c.525-.12 1.05-.225 1.575-.345.345-.075.525.03.585.39.03.135.03.27.03.405l.015 8.67z"/></svg>
+                Apple Music
+            </a>
+            <a href="https://m.youtube.com/channel/UCI2Ft1DXLqPvN9pS9Ei6V7g" target="_blank" class="social-link">
+                <svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                YouTube
+            </a>
+            <a href="http://Soundcloud.com/fungiflows" target="_blank" class="social-link">
+                <svg viewBox="0 0 24 24"><path d="M1.175 12.225c-.051 0-.094.046-.101.1l-.233 2.154.233 2.105c.007.058.05.098.101.098.05 0 .09-.04.099-.098l.255-2.105-.27-2.154c-.009-.06-.05-.1-.1-.1m-.899.828c-.06 0-.091.037-.104.094L0 14.479l.172 1.282c.013.06.045.094.104.094.057 0 .09-.037.104-.094l.2-1.282-.2-1.332c-.014-.057-.047-.094-.104-.094m1.815-1.61c-.063 0-.106.046-.118.1l-.233 2.935.233 2.846c.012.056.055.1.118.1.063 0 .106-.044.12-.1l.265-2.846-.265-2.934c-.014-.057-.057-.1-.12-.1m.893-.456c-.072 0-.12.048-.136.107l-.233 3.39.233 3.257c.016.06.064.107.136.107.07 0 .12-.048.137-.107l.262-3.257-.262-3.39c-.017-.06-.067-.107-.137-.107m.883-.37c-.08 0-.135.053-.15.115l-.216 3.76.216 3.527c.015.063.07.115.15.115.08 0 .136-.052.15-.115l.25-3.527-.25-3.76c-.014-.062-.07-.115-.15-.115m.912-.312c-.087 0-.15.055-.163.123l-.21 4.072.21 3.69c.013.07.076.123.163.123.087 0 .15-.053.164-.123l.24-3.69-.24-4.072c-.014-.068-.077-.123-.164-.123m.928-.215c-.096 0-.163.06-.177.13l-.194 4.287.194 3.768c.014.074.081.131.177.131s.163-.057.178-.131l.22-3.768-.22-4.287c-.015-.07-.082-.13-.178-.13m.92-.165c-.104 0-.177.063-.19.138l-.177 4.452.177 3.828c.013.078.086.14.19.14.104 0 .177-.062.192-.14l.2-3.828-.2-4.452c-.015-.075-.088-.138-.192-.138m.945-.107c-.112 0-.19.07-.203.147L8.2 14.48l.172 3.87c.013.083.091.147.203.147.112 0 .19-.064.207-.147l.195-3.87-.195-4.63c-.017-.077-.095-.147-.207-.147m.918-.07c-.12 0-.2.072-.212.153l-.163 4.7.163 3.89c.012.085.092.153.212.153.12 0 .2-.068.215-.153l.186-3.89-.186-4.7c-.015-.081-.095-.153-.215-.153m.95 0c-.126 0-.21.076-.222.16l-.152 4.7.152 3.88c.012.09.096.16.222.16.123 0 .21-.07.224-.16l.174-3.88-.174-4.7c-.014-.084-.1-.16-.224-.16m.913.077c-.134 0-.218.08-.228.165l-.137 4.623.137 3.86c.01.09.094.164.228.164.13 0 .218-.075.232-.164l.155-3.86-.155-4.623c-.014-.085-.102-.165-.232-.165m.953.013c-.14 0-.228.082-.238.17l-.125 4.61.125 3.843c.01.092.098.17.238.17.138 0 .228-.078.24-.17l.143-3.843-.143-4.61c-.012-.088-.102-.17-.24-.17m1.74-.798c-.18 0-.27.12-.27.27v9.04c0 .15.08.27.27.27h3.12c2.49 0 4.5-2.01 4.5-4.5s-2.01-4.5-4.5-4.5c-.91 0-1.76.27-2.47.74-.15-.76-.46-1.46-.92-2.06-.89-1.16-2.27-1.83-3.73-1.83"/></svg>
+                SoundCloud
+            </a>
+            <a href="https://instagram.com/fungiflows" target="_blank" class="social-link">
+                <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+                Instagram
+            </a>
+            <a href="https://www.tiktok.com/@fungiflows" target="_blank" class="social-link">
+                <svg viewBox="0 0 24 24"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>
+                TikTok
+            </a>
+            <a href="https://x.com/fungiflows" target="_blank" class="social-link">
+                <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                X
+            </a>
+            <a href="https://Facebook.com/fungiflows" target="_blank" class="social-link">
+                <svg viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                Facebook
+            </a>
+            <a href="https://twitch.com/fungiflows" target="_blank" class="social-link">
+                <svg viewBox="0 0 24 24"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z"/></svg>
+                Twitch
+            </a>
+            <a href="https://Patreon.com/fungiflows" target="_blank" class="social-link">
+                <svg viewBox="0 0 24 24"><path d="M15.386.524c-4.764 0-8.64 3.876-8.64 8.64 0 4.75 3.876 8.613 8.64 8.613 4.75 0 8.614-3.864 8.614-8.613C24 4.4 20.136.524 15.386.524M.003 23.537h4.22V.524H.003"/></svg>
+                Patreon
+            </a>
+        </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact">
+        <h2>Support & Contact</h2>
+        <p class="subtitle">Show love, get in touch</p>
+        <div class="contact-row">
+            <a href="mailto:Fungiflows@gmail.com" class="contact-card">
+                <div class="label">Email</div>
+                <div class="value">Fungiflows@gmail.com</div>
+            </a>
+            <a href="https://venmo.com/u/fungiflows" target="_blank" class="contact-card">
+                <div class="label">Venmo</div>
+                <div class="value">@fungiflows</div>
+            </a>
+            <a href="https://cash.app/$FungiFlows" target="_blank" class="contact-card">
+                <div class="label">Cash App</div>
+                <div class="value">$FungiFlows</div>
+            </a>
+            <a href="https://www.cameo.com/fungiflows" target="_blank" class="contact-card">
+                <div class="label">Custom Raps</div>
+                <div class="value">Cameo</div>
+            </a>
+        </div>
+    </section>
+
+</div>
+
+<footer>
+    <p>&copy; 2026 Fungi Flows. All rights reserved. | <a href="https://fungiflows.shop">Shop Merch</a></p>
+</footer>
+
+<script>
+// Spore & Mycelium Canvas Animation
+const canvas = document.getElementById('spores');
+const ctx = canvas.getContext('2d');
+let W, H;
+const spores = [];
+const hyphae = [];
+const SPORE_COUNT = 60;
+const HYPHA_COUNT = 8;
+
+function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+// Spore particles
+for (let i = 0; i < SPORE_COUNT; i++) {
+    spores.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: Math.random() * 2.5 + 0.5,
+        vx: (Math.random() - 0.5) * 0.3,
+        vy: -Math.random() * 0.4 - 0.1,
+        alpha: Math.random() * 0.5 + 0.1,
+        pulse: Math.random() * Math.PI * 2,
+        color: Math.random() > 0.5 ? '155,89,255' : '0,229,255'
+    });
+}
+
+// Mycelium hyphae (branching lines)
+for (let i = 0; i < HYPHA_COUNT; i++) {
+    const pts = [];
+    let x = Math.random() * W;
+    let y = H * 0.5 + Math.random() * H * 0.5;
+    for (let j = 0; j < 30; j++) {
+        pts.push({ x, y });
+        x += (Math.random() - 0.5) * 40;
+        y -= Math.random() * 25;
+    }
+    hyphae.push({
+        points: pts,
+        alpha: Math.random() * 0.08 + 0.02,
+        progress: 0,
+        speed: Math.random() * 0.003 + 0.001
+    });
+}
+
+function draw() {
+    ctx.clearRect(0, 0, W, H);
+
+    // Draw hyphae
+    hyphae.forEach(h => {
+        h.progress = Math.min(h.progress + h.speed, 1);
+        const count = Math.floor(h.points.length * h.progress);
+        if (count < 2) return;
+        ctx.beginPath();
+        ctx.moveTo(h.points[0].x, h.points[0].y);
+        for (let i = 1; i < count; i++) {
+            ctx.lineTo(h.points[i].x, h.points[i].y);
+        }
+        ctx.strokeStyle = `rgba(155,89,255,${h.alpha})`;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // Glow at tip
+        if (count > 0) {
+            const tip = h.points[count - 1];
+            ctx.beginPath();
+            ctx.arc(tip.x, tip.y, 3, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(155,89,255,${h.alpha * 3})`;
+            ctx.fill();
+        }
+
+        // Reset when complete
+        if (h.progress >= 1) {
+            h.progress = 0;
+            const pts = [];
+            let x = Math.random() * W;
+            let y = H * 0.5 + Math.random() * H * 0.5;
+            for (let j = 0; j < 30; j++) {
+                pts.push({ x, y });
+                x += (Math.random() - 0.5) * 40;
+                y -= Math.random() * 25;
+            }
+            h.points = pts;
+        }
+    });
+
+    // Draw spores
+    spores.forEach(s => {
+        s.x += s.vx;
+        s.y += s.vy;
+        s.pulse += 0.02;
+
+        // Wrap
+        if (s.y < -10) { s.y = H + 10; s.x = Math.random() * W; }
+        if (s.x < -10) s.x = W + 10;
+        if (s.x > W + 10) s.x = -10;
+
+        const a = s.alpha * (0.6 + 0.4 * Math.sin(s.pulse));
+        // Glow
+        const grad = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r * 4);
+        grad.addColorStop(0, `rgba(${s.color},${a})`);
+        grad.addColorStop(1, `rgba(${s.color},0)`);
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r * 4, 0, Math.PI * 2);
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        // Core
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${s.color},${a * 1.5})`;
+        ctx.fill();
+    });
+
+    requestAnimationFrame(draw);
+}
+draw();
+</script>
+
+</body>
+</html>

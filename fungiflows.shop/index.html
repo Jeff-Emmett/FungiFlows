@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fungi Flows Shop — Merch, Products & Support</title>
+    <meta name="description" content="Official Fungi Flows merch, affiliate products, and ways to support the movement.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #0a0612;
+            --surface: rgba(255,255,255,0.04);
+            --border: rgba(255,255,255,0.08);
+            --glow-purple: #9b59ff;
+            --glow-cyan: #00e5ff;
+            --glow-magenta: #ff00aa;
+            --glow-green: #00ff88;
+            --text: #e8e0f0;
+            --text-dim: #8a7fa0;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        canvas#bg {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .content {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* NAV */
+        nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 100;
+            background: rgba(10,6,18,0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 0.8rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        nav .brand {
+            font-weight: 800;
+            font-size: 1.1rem;
+            letter-spacing: 0.05em;
+            text-decoration: none;
+            color: var(--text);
+        }
+        nav .links { display: flex; gap: 1.5rem; }
+        nav .links a {
+            color: var(--text-dim);
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: color 0.3s;
+        }
+        nav .links a:hover { color: var(--glow-purple); }
+        .back-btn {
+            border: 1px solid var(--glow-purple);
+            color: var(--glow-purple);
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            text-decoration: none;
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .back-btn:hover {
+            background: var(--glow-purple);
+            color: #fff;
+        }
+
+        /* HERO */
+        .hero {
+            min-height: 50vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 8rem 2rem 4rem;
+        }
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--glow-purple), var(--glow-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+        .hero p {
+            color: var(--text-dim);
+            font-size: 1.1rem;
+            max-width: 500px;
+        }
+
+        /* SECTIONS */
+        section {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+        }
+        section h2 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 0.4rem;
+            background: linear-gradient(135deg, var(--glow-purple), var(--glow-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        section .subtitle {
+            color: var(--text-dim);
+            margin-bottom: 2rem;
+            font-size: 0.9rem;
+        }
+
+        /* PRODUCT GRID */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 1.5rem;
+        }
+        .product-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: transform 0.3s, border-color 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+        .product-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(155,89,255,0.3);
+        }
+        .product-card img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+        }
+        .product-card .info {
+            padding: 1.2rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .product-card .info h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+        }
+        .product-card .info p {
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            margin-bottom: 1rem;
+            flex: 1;
+        }
+        .product-card .info .badge {
+            display: inline-block;
+            background: rgba(155,89,255,0.15);
+            color: var(--glow-purple);
+            padding: 0.2rem 0.6rem;
+            border-radius: 8px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+            width: fit-content;
+        }
+        .card-btn {
+            display: inline-block;
+            text-align: center;
+            background: linear-gradient(135deg, var(--glow-purple), var(--glow-magenta));
+            color: #fff;
+            padding: 0.6rem 1.2rem;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: opacity 0.3s, transform 0.2s;
+        }
+        .card-btn:hover {
+            opacity: 0.85;
+            transform: translateY(-1px);
+        }
+        .card-btn.outline {
+            background: none;
+            border: 1px solid var(--glow-purple);
+            color: var(--glow-purple);
+        }
+        .card-btn.outline:hover {
+            background: var(--glow-purple);
+            color: #fff;
+        }
+
+        /* SUPPORT SECTION */
+        .support-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+        .support-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1.5rem;
+            text-align: center;
+            text-decoration: none;
+            color: var(--text);
+            transition: all 0.3s;
+        }
+        .support-card:hover {
+            border-color: rgba(155,89,255,0.3);
+            transform: translateY(-3px);
+        }
+        .support-card .icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        .support-card h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+        }
+        .support-card p {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+        }
+
+        /* FOOTER */
+        footer {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: var(--text-dim);
+            font-size: 0.8rem;
+            border-top: 1px solid var(--border);
+        }
+        footer a { color: var(--glow-purple); text-decoration: none; }
+
+        @media (max-width: 640px) {
+            .hero h1 { font-size: 2rem; }
+            nav .links { display: none; }
+            section { padding: 3rem 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+
+<nav>
+    <a href="https://fungiflows.shop" class="brand">FUNGI FLOWS SHOP</a>
+    <div class="links">
+        <a href="#merch">Merch</a>
+        <a href="#products">Products</a>
+        <a href="#support">Support</a>
+    </div>
+    <a href="https://fungiflows.love" class="back-btn">Main Site</a>
+</nav>
+
+<div class="content">
+
+    <!-- HERO -->
+    <section class="hero">
+        <h1>Fungi Flows Shop</h1>
+        <p>Official merch, curated products, and ways to support the movement.</p>
+    </section>
+
+    <!-- MERCH -->
+    <section id="merch">
+        <h2>Official Merch</h2>
+        <p class="subtitle">Designed by M Pallas Studios</p>
+        <div class="product-grid">
+            <div class="product-card">
+                <img src="/img/hoodie.jpg" alt="Fungi Flows Hoodie">
+                <div class="info">
+                    <h3>Fungi Flows Hoodie</h3>
+                    <p>Premium unisex hoodie — rep the mycelium movement.</p>
+                    <a href="https://mpallasstudio.myshopify.com/collections/fungi-flows-merch" target="_blank" class="card-btn">Shop Now</a>
+                </div>
+            </div>
+            <div class="product-card">
+                <img src="/img/tshirt.jpg" alt="Fungi Fundraiser Shirt">
+                <div class="info">
+                    <h3>Fungi Fundraiser Tee</h3>
+                    <p>Support the world record freestyle attempt with style.</p>
+                    <a href="https://mpallasstudio.myshopify.com/collections/shirts" target="_blank" class="card-btn">Shop Now</a>
+                </div>
+            </div>
+            <div class="product-card">
+                <img src="/img/sticker.jpg" alt="Fungi Flows Sticker">
+                <div class="info">
+                    <h3>Fungi Flows Stickers</h3>
+                    <p>Bubble-free die-cut stickers. Stick the vibe everywhere.</p>
+                    <a href="https://mpallasstudio.myshopify.com/products/bubble-free-stickers-1" target="_blank" class="card-btn">Shop Now</a>
+                </div>
+            </div>
+            <div class="product-card">
+                <img src="/img/flyer.jpg" alt="World Record Flyer Print">
+                <div class="info">
+                    <h3>World Record Flyer Print</h3>
+                    <p>Collectible print of the official fundraising flyer.</p>
+                    <a href="https://mpallasstudio.myshopify.com/products/print-fungi-flows-fundraising-world-record-flyer" target="_blank" class="card-btn">Shop Now</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AFFILIATE PRODUCTS -->
+    <section id="products">
+        <h2>Curated Products</h2>
+        <p class="subtitle">Fungi-approved supplements and tools — use discount codes at checkout</p>
+        <div class="product-grid">
+            <div class="product-card">
+                <img src="/img/elevate.jpg" alt="Elevate Mushrooms">
+                <div class="info">
+                    <div class="badge">10% OFF: FUNGIFLOWS</div>
+                    <h3>Elevate Mushrooms</h3>
+                    <p>Premium functional mushroom supplements for elevated living.</p>
+                    <a href="https://supplementsforthesoul.myshopify.com/fungiflows" target="_blank" class="card-btn">Shop Now</a>
+                </div>
+            </div>
+            <div class="product-card">
+                <img src="/img/shilajit.jpg" alt="Shilajit by VibeMedX">
+                <div class="info">
+                    <div class="badge">10% OFF: FUNGIFLOWS</div>
+                    <h3>Shilajit — VibeMedX</h3>
+                    <p>Ancient mineral resin for energy, focus, and vitality.</p>
+                    <a href="https://www.vibemedx.com/r?id=5q6der" target="_blank" class="card-btn">Shop Now</a>
+                </div>
+            </div>
+            <div class="product-card">
+                <img src="/img/ormus.jpg" alt="Kejiwa Ormus">
+                <div class="info">
+                    <div class="badge">11% OFF: FUNGIFLOWS</div>
+                    <h3>Ormus — Kejiwa</h3>
+                    <p>High-vibe ormus elixirs by Isis Kejiwa for spiritual wellness.</p>
+                    <a href="https://kejiwastore.com?sca_ref=7154055.3g3gcvjepn" target="_blank" class="card-btn">Shop Now</a>
+                </div>
+            </div>
+            <div class="product-card">
+                <img src="/img/lotus.jpg" alt="Blue Lotus - Metamorflotus">
+                <div class="info">
+                    <div class="badge">11% OFF: FUNGIFLOWS</div>
+                    <h3>Blue Lotus — Metamorflotus</h3>
+                    <p>Sacred blue lotus for relaxation and expanded awareness.</p>
+                    <a href="https://www.metamorflotus.com/" target="_blank" class="card-btn">Shop Now</a>
+                </div>
+            </div>
+            <div class="product-card">
+                <img src="/img/scalar.jpg" alt="Scalar Projector">
+                <div class="info">
+                    <div class="badge">15% OFF</div>
+                    <h3>Scalar Plasma Projector</h3>
+                    <p>Scalar energy technology for wellness and healing.</p>
+                    <a href="https://natureherself369.com/products/scalar-plasma-projector" target="_blank" class="card-btn">Shop Now</a>
+                </div>
+            </div>
+            <div class="product-card">
+                <img src="/img/fungiculture.jpg" alt="FungiCulture Co.">
+                <div class="info">
+                    <h3>FungiCulture Co.</h3>
+                    <p>Fungi Flows' own mycology culture brand — growing the movement.</p>
+                    <a href="https://fungicultureco.com/" target="_blank" class="card-btn">Visit Site</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CUSTOM RAP -->
+    <section id="cameo">
+        <h2>Custom Raps</h2>
+        <p class="subtitle">Get a personalized rap from Fungi Flows</p>
+        <div style="max-width:400px;">
+            <div class="product-card">
+                <img src="/img/cameo.jpg" alt="Custom Raps on Cameo">
+                <div class="info">
+                    <h3>Personalized Video Rap</h3>
+                    <p>Birthday shoutout, hype-up, diss track — Fungi will freestyle it just for you.</p>
+                    <a href="https://www.cameo.com/fungiflows" target="_blank" class="card-btn">Book on Cameo</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SUPPORT -->
+    <section id="support">
+        <h2>Support Fungi Flows</h2>
+        <p class="subtitle">Every dollar fuels the music, the movement, and the mycelium</p>
+        <div class="support-grid">
+            <a href="https://venmo.com/u/fungiflows" target="_blank" class="support-card">
+                <div class="icon">V</div>
+                <h3>Venmo</h3>
+                <p>@fungiflows</p>
+            </a>
+            <a href="https://cash.app/$FungiFlows" target="_blank" class="support-card">
+                <div class="icon">$</div>
+                <h3>Cash App</h3>
+                <p>$FungiFlows</p>
+            </a>
+            <a href="https://Patreon.com/fungiflows" target="_blank" class="support-card">
+                <div class="icon">P</div>
+                <h3>Patreon</h3>
+                <p>Monthly support</p>
+            </a>
+            <a href="mailto:Fungiflows@gmail.com" class="support-card">
+                <div class="icon">@</div>
+                <h3>Contact</h3>
+                <p>Fungiflows@gmail.com</p>
+            </a>
+        </div>
+    </section>
+
+</div>
+
+<footer>
+    <p>&copy; 2026 Fungi Flows. All rights reserved. | <a href="https://fungiflows.love">Back to Main Site</a></p>
+</footer>
+
+<script>
+// Subtle floating spore background
+const canvas = document.getElementById('bg');
+const ctx = canvas.getContext('2d');
+let W, H;
+const particles = [];
+
+function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+for (let i = 0; i < 40; i++) {
+    particles.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: Math.random() * 2 + 0.5,
+        vx: (Math.random() - 0.5) * 0.2,
+        vy: -Math.random() * 0.3 - 0.05,
+        alpha: Math.random() * 0.3 + 0.05,
+        pulse: Math.random() * Math.PI * 2,
+        color: Math.random() > 0.6 ? '0,255,136' : '155,89,255'
+    });
+}
+
+function draw() {
+    ctx.clearRect(0, 0, W, H);
+    particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.pulse += 0.015;
+        if (p.y < -10) { p.y = H + 10; p.x = Math.random() * W; }
+        if (p.x < -10) p.x = W + 10;
+        if (p.x > W + 10) p.x = -10;
+        const a = p.alpha * (0.6 + 0.4 * Math.sin(p.pulse));
+        const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4);
+        grad.addColorStop(0, `rgba(${p.color},${a})`);
+        grad.addColorStop(1, `rgba(${p.color},0)`);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r * 4, 0, Math.PI * 2);
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${p.color},${a * 1.5})`;
+        ctx.fill();
+    });
+    requestAnimationFrame(draw);
+}
+draw();
+</script>
+
+</body>
+</html>
